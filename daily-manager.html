@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily Manager">
+<meta name="theme-color" content="#e8f0ff">
+<title>Daily Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f0f5ff;--sf:#ffffff;--sf2:#e8f0fe;--bd:#d0ddf5;
+  --ac:#2563eb;--gr:#059669;--or:#ea580c;--tx:#1e293b;--mt:#6b8aad;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Zen Kaku Gothic New',sans-serif;background:var(--bg);color:var(--tx);}
+.app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+     background:linear-gradient(160deg,#e8f0ff 0%,#f5f0ff 50%,#fff5f0 100%);
+     padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);}
+
+.hd{padding:18px 18px 0;background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,transparent 100%);flex-shrink:0;}
+.hd-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.logo{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--ac);font-family:'DM Mono',monospace;}
+.dt{font-family:'DM Mono',monospace;font-size:10px;color:var(--mt);}
+.greet{font-size:20px;font-weight:900;line-height:1.25;margin-bottom:14px;color:var(--tx);}
+.greet em{font-style:normal;color:var(--ac);}
+
+.nav{display:flex;gap:5px;padding:0 18px;margin-bottom:14px;flex-shrink:0;}
+.nb{flex:1;padding:9px 2px;border:1.5px solid var(--bd);background:var(--sf);color:var(--mt);border-radius:10px;
+    font-family:'Zen Kaku Gothic New',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;
+    box-shadow:0 1px 3px rgba(37,99,235,.07);}
+.nb.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;box-shadow:0 4px 12px rgba(37,99,235,.3);}
+
+.ct{flex:1;padding:0 18px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.sl{font-size:9px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;font-family:'DM Mono',monospace;
+    margin-top:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sl-act{font-size:10px;color:var(--ac);background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:1px;}
+
+.rc{background:var(--sf);border:1.5px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 12px rgba(37,99,235,.08);}
+.ri{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--bd);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s;user-select:none;position:relative;}
+.ri:last-child{border-bottom:none;}
+.ri.done{background:rgba(5,150,105,.07);}
+.ri.now{background:rgba(37,99,235,.07);}
+.ri-time{font-family:'DM Mono',monospace;font-size:11px;color:var(--mt);min-width:36px;}
+.ri-icon{font-size:15px;}
+.ri-label{font-size:13px;flex:1;color:var(--tx);}
+.ri.done .ri-label{color:var(--gr);}
+.ri-check{width:23px;height:23px;border-radius:7px;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;flex-shrink:0;background:#fff;}
+.ri.done .ri-check{background:var(--gr);border-color:var(--gr);color:#fff;}
+.ri.now .ri-check{border-color:var(--ac);}
+.ri-now-badge{font-size:9px;color:var(--ac);font-family:'DM Mono',monospace;position:absolute;right:46px;font-weight:700;}
+.routine-all-btn{width:100%;padding:11px;border:1.5px dashed var(--gr);background:rgba(5,150,105,.06);color:var(--gr);font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px;margin-bottom:10px;-webkit-tap-highlight-color:transparent;}
+.routine-done-msg{text-align:center;margin-bottom:10px;font-size:13px;color:var(--gr);font-weight:700;background:rgba(5,150,105,.08);border:1.5px solid rgba(5,150,105,.25);border-radius:12px;padding:10px;}
+
+.pdots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.pd{width:21px;height:21px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:'DM Mono',monospace;}
+.pd.done{background:rgba(5,150,105,.18);color:var(--gr);font-weight:700;}
+.pd.today{background:var(--ac);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.35);}
+.pd.empty{background:rgba(255,255,255,.7);color:var(--mt);border:1px solid var(--bd);}
+.pd-info{font-size:10px;color:var(--mt);margin-top:5px;font-family:'DM Mono',monospace;}
+
+.mg-wrap{background:var(--sf);border:1.5px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:4px;box-shadow:0 2px 12px rgba(37,99,235,.08);}
+.mg-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s;user-select:none;}
+.mg-item:last-child{border-bottom:none;}
+.mg-item.done{background:rgba(5,150,105,.06);}
+.mg-check{width:23px;height:23px;border-radius:50%;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s;flex-shrink:0;background:#fff;}
+.mg-item.done .mg-check{background:var(--gr);border-color:var(--gr);color:#fff;}
+.mg-text{font-size:13px;flex:1;line-height:1.4;color:var(--tx);}
+.mg-item.done .mg-text{color:var(--gr);text-decoration:line-through;opacity:.8;}
+.mg-del{background:none;border:none;color:var(--mt);font-size:18px;cursor:pointer;padding:4px 6px;line-height:1;-webkit-tap-highlight-color:transparent;}
+.mg-add{display:flex;gap:8px;margin-top:8px;}
+.mg-inp{flex:1;background:var(--sf);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;color:var(--tx);font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;}
+.mg-inp:focus{outline:none;border-color:var(--ac);}
+.mg-inp::placeholder{color:var(--mt);}
+.mg-add-btn{padding:10px 16px;background:var(--ac);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Zen Kaku Gothic New',sans-serif;box-shadow:0 3px 10px rgba(37,99,235,.3);-webkit-tap-highlight-color:transparent;}
+
+.stat-bar{background:var(--sf2);border-radius:6px;height:7px;margin-top:8px;overflow:hidden;}
+.stat-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#059669,#2563eb);transition:width .4s ease;}
+.stat-txt{font-size:10px;color:var(--mt);margin-top:4px;font-family:'DM Mono',monospace;}
+
+.tg-wrap{background:var(--sf);border:1.5px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(37,99,235,.07);}
+.tg-text{font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--tx);}
+.tg-input{width:100%;background:var(--sf2);border:1.5px solid var(--bd);border-radius:10px;padding:11px 13px;color:var(--tx);font-family:'Zen Kaku Gothic New',sans-serif;font-size:14px;resize:none;line-height:1.5;}
+.tg-input:focus{outline:none;border-color:var(--ac);}
+.tg-input::placeholder{color:var(--mt);}
+.sav-btn{width:100%;margin-top:8px;padding:12px;border-radius:11px;border:none;background:var(--ac);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(37,99,235,.3);-webkit-tap-highlight-color:transparent;}
+.sav-btn:active{opacity:.85;}
+
+.rv-card{background:var(--sf);border:1.5px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:10px;box-shadow:0 2px 10px rgba(37,99,235,.07);}
+.rv-hd{display:flex;align-items:center;gap:10px;padding:13px 15px;}
+.rv-dot{width:9px;height:9px;border-radius:50%;}
+.rv-dot.good{background:var(--gr);box-shadow:0 0 6px rgba(5,150,105,.5);}
+.rv-dot.bud{background:var(--or);box-shadow:0 0 6px rgba(234,88,12,.5);}
+.rv-dot.next{background:var(--ac);box-shadow:0 0 6px rgba(37,99,235,.5);}
+.rv-lbl{font-size:13px;font-weight:700;}
+.rv-lbl.good{color:var(--gr);}
+.rv-lbl.bud{color:var(--or);}
+.rv-lbl.next{color:var(--ac);}
+.rv-sub{font-size:11px;color:var(--mt);margin-left:auto;}
+.rv-inp{width:100%;background:var(--sf2);border:none;border-top:1px solid var(--bd);padding:11px 15px;color:var(--tx);font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;resize:none;line-height:1.6;min-height:68px;}
+.rv-inp:focus{outline:none;}
+.rv-inp::placeholder{color:var(--mt);}
+.sub-btn{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#059669,#2563eb);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-size:14px;font-weight:900;cursor:pointer;letter-spacing:1px;margin-top:4px;box-shadow:0 4px 16px rgba(37,99,235,.35);-webkit-tap-highlight-color:transparent;}
+.sub-btn:active{opacity:.85;}
+
+.sum-card{background:var(--sf);border:1.5px solid var(--bd);border-radius:14px;padding:13px 15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(37,99,235,.07);}
+.sum-label{font-size:11px;color:var(--mt);margin-bottom:7px;font-family:'DM Mono',monospace;letter-spacing:1px;}
+.sum-badge{display:inline-block;font-size:11px;padding:4px 10px;border-radius:6px;margin:2px 3px 2px 0;}
+.sum-badge.done{background:rgba(5,150,105,.14);color:var(--gr);border:1px solid rgba(5,150,105,.3);font-weight:700;}
+.sum-badge.pend{background:rgba(107,138,173,.09);color:var(--mt);border:1px solid var(--bd);}
+
+.hi{background:var(--sf);border:1.5px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(37,99,235,.06);}
+.hi-dt{font-family:'DM Mono',monospace;font-size:10px;color:var(--mt);margin-bottom:7px;}
+.hi-row{display:flex;gap:8px;margin-bottom:5px;align-items:flex-start;}
+.hi-d{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.hi-d.good{background:var(--gr);}
+.hi-d.bud{background:var(--or);}
+.hi-d.next{background:var(--ac);}
+.hi-t{font-size:12px;line-height:1.5;color:var(--tx);opacity:.85;}
+.hi-rt{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.hi-rb{font-size:10px;padding:2px 8px;border-radius:4px;font-family:'DM Mono',monospace;}
+.hi-rb.done{background:rgba(5,150,105,.15);color:var(--gr);}
+.hi-rb.part{background:rgba(37,99,235,.12);color:var(--ac);}
+
+/* ── APIキー設定 ── */
+.api-setup{background:linear-gradient(135deg,rgba(37,99,235,.06),rgba(5,150,105,.04));border:1.5px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;}
+.api-setup-title{font-size:13px;font-weight:700;color:var(--ac);margin-bottom:4px;}
+.api-setup-desc{font-size:11px;color:var(--mt);line-height:1.6;margin-bottom:10px;}
+.api-row{display:flex;gap:8px;}
+.api-inp{flex:1;background:var(--sf);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;color:var(--tx);font-family:'DM Mono',monospace;font-size:12px;}
+.api-inp:focus{outline:none;border-color:var(--ac);}
+.api-inp::placeholder{color:var(--mt);}
+.api-save-btn{padding:10px 14px;background:var(--ac);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Zen Kaku Gothic New',sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.api-connected{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gr);font-weight:700;}
+.api-connected-dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 5px rgba(5,150,105,.6);}
+.api-change-btn{font-size:11px;color:var(--mt);background:none;border:none;cursor:pointer;margin-left:auto;font-family:'DM Mono',monospace;}
+
+/* ── AIフィードバックエリア ── */
+.ai-section{margin-top:16px;}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ai-icon{width:28px;height:28px;background:linear-gradient(135deg,#2563eb,#059669);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ai-title{font-size:13px;font-weight:700;color:var(--tx);}
+.ai-sub{font-size:11px;color:var(--mt);}
+.ai-feedback-btn{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.35);display:flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;}
+.ai-feedback-btn:disabled{opacity:.6;cursor:default;}
+.ai-result{background:var(--sf);border:1.5px solid var(--bd);border-radius:16px;overflow:hidden;margin-top:10px;box-shadow:0 2px 12px rgba(37,99,235,.08);}
+.ai-result-hd{background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(124,58,237,.05));padding:12px 15px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.ai-result-icon{font-size:16px;}
+.ai-result-title{font-size:12px;font-weight:700;color:var(--ac);}
+.ai-result-body{padding:14px 15px;font-size:13px;line-height:1.8;color:var(--tx);white-space:pre-wrap;}
+.ai-loading{display:flex;align-items:center;gap:10px;padding:16px 15px;color:var(--mt);font-size:13px;}
+.ai-dots{display:flex;gap:4px;}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:pulse 1.2s ease-in-out infinite;}
+.ai-dot:nth-child(2){animation-delay:.2s;}
+.ai-dot:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ── チャットエリア ── */
+.chat-section{margin-top:12px;}
+.chat-messages{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.chat-bubble{max-width:85%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.6;}
+.chat-bubble.user{align-self:flex-end;background:var(--ac);color:#fff;border-bottom-right-radius:4px;}
+.chat-bubble.ai{align-self:flex-start;background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);border-bottom-left-radius:4px;white-space:pre-wrap;}
+.chat-input-row{display:flex;gap:8px;}
+.chat-inp{flex:1;background:var(--sf);border:1.5px solid var(--bd);border-radius:12px;padding:10px 13px;color:var(--tx);font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;resize:none;max-height:80px;-webkit-overflow-scrolling:touch;}
+.chat-inp:focus{outline:none;border-color:var(--ac);}
+.chat-inp::placeholder{color:var(--mt);}
+.chat-send-btn{width:42px;height:42px;background:var(--ac);color:#fff;border:none;border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,.3);-webkit-tap-highlight-color:transparent;align-self:flex-end;}
+.chat-send-btn:disabled{opacity:.5;cursor:default;}
+
+.empty{text-align:center;padding:32px 16px;color:var(--mt);font-size:13px;line-height:1.9;}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--gr);color:#fff;padding:10px 22px;border-radius:50px;font-size:13px;font-weight:700;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(5,150,105,.4);animation:tin .3s ease,tout .3s ease 1.7s forwards;pointer-events:none;}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes tout{to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="toast-container"></div>
+
+  <div class="hd">
+    <div class="hd-row">
+      <div class="logo">DAILY MANAGER</div>
+      <div class="dt" id="date-display"></div>
+    </div>
+    <div class="greet" id="greet-text"></div>
+  </div>
+
+  <div class="nav">
+    <button class="nb on" onclick="switchTab('today')">今日</button>
+    <button class="nb" onclick="switchTab('review')">振り返り</button>
+    <button class="nb" onclick="switchTab('history')">履歴</button>
+    <button class="nb" onclick="switchTab('ai')">AI相談</button>
+  </div>
+
+  <div class="ct">
+
+    <!-- 今日タブ -->
+    <div class="tab-panel active" id="tab-today">
+      <div class="sl">朝のルーティン <span id="routine-count" style="margin-left:auto;font-size:10px;"></span></div>
+      <div class="rc" id="routine-list"></div>
+      <div id="routine-btn-area"></div>
+
+      <div class="sl" id="month-goal-sl"></div>
+      <div id="month-goals-wrap"></div>
+      <div class="mg-add" style="margin-top:8px;">
+        <input class="mg-inp" id="new-goal-inp" placeholder="目標を追加…（例：毎日腹筋100回）" onkeydown="if(event.key==='Enter')addGoal()">
+        <button class="mg-add-btn" onclick="addGoal()">追加</button>
+      </div>
+
+      <div class="sl" style="margin-top:20px;">今月の振り返り記録</div>
+      <div class="pdots" id="progress-dots"></div>
+      <div class="pd-info" id="progress-info"></div>
+
+      <div class="sl" id="today-goal-sl">今日の目標</div>
+      <div id="today-goal-area"></div>
+    </div>
+
+    <!-- 振り返りタブ -->
+    <div class="tab-panel" id="tab-review">
+      <div class="sl">今日の振り返り</div>
+
+      <div class="sum-card">
+        <div class="sum-label">朝のルーティン</div>
+        <div id="rv-routine-badges"></div>
+        <div class="stat-bar" style="margin-top:10px;">
+          <div class="stat-fill" id="rv-routine-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="sum-card" id="rv-goals-card" style="display:none;">
+        <div class="sum-label" id="rv-goals-label"></div>
+        <div id="rv-goals-list"></div>
+      </div>
+
+      <div class="sum-card" id="rv-today-goal-card" style="display:none;background:linear-gradient(135deg,rgba(37,99,235,.07),rgba(5,150,105,.05));">
+        <div class="sum-label" style="color:var(--ac);font-weight:700;">🎯 今日の目標</div>
+        <div id="rv-today-goal-text" style="font-size:14px;line-height:1.6;color:var(--tx);"></div>
+      </div>
+
+      <div class="rv-card">
+        <div class="rv-hd"><div class="rv-dot good"></div><div class="rv-lbl good">GOOD ✨</div><div class="rv-sub">うまくいったこと</div></div>
+        <textarea class="rv-inp" id="rv-good" rows="3" placeholder="うまくいったことを書いてみましょう…"></textarea>
+      </div>
+      <div class="rv-card">
+        <div class="rv-hd"><div class="rv-dot bud"></div><div class="rv-lbl bud">BUD 🌱</div><div class="rv-sub">改善したいこと</div></div>
+        <textarea class="rv-inp" id="rv-bud" rows="3" placeholder="改善したいことを書いてみましょう…"></textarea>
+      </div>
+      <div class="rv-card">
+        <div class="rv-hd"><div class="rv-dot next"></div><div class="rv-lbl next">NEXT 🚀</div><div class="rv-sub">明日やること</div></div>
+        <textarea class="rv-inp" id="rv-next" rows="3" placeholder="明日やることを書いてみましょう…"></textarea>
+      </div>
+
+      <button class="sub-btn" onclick="saveReview()">振り返りを記録する 💾</button>
+      <div id="rv-saved-msg" style="text-align:center;margin-top:8px;font-size:10px;color:var(--gr);font-family:'DM Mono',monospace;display:none;">✓ 記録済み</div>
+
+      <!-- 振り返り後のAIフィードバック -->
+      <div class="ai-section">
+        <div class="ai-header">
+          <div class="ai-icon">🤖</div>
+          <div>
+            <div class="ai-title">Claudeからのフィードバック</div>
+            <div class="ai-sub">振り返りを記録するとフィードバックが届きます</div>
+          </div>
+        </div>
+        <button class="ai-feedback-btn" id="feedback-btn" onclick="getAiFeedback()" disabled>
+          <span>💬</span><span>フィードバックをもらう</span>
+        </button>
+        <div id="ai-feedback-result"></div>
+      </div>
+    </div>
+
+    <!-- 履歴タブ -->
+    <div class="tab-panel" id="tab-history">
+      <div class="sl">振り返り履歴</div>
+      <div id="history-list"></div>
+    </div>
+
+    <!-- AI相談タブ -->
+    <div class="tab-panel" id="tab-ai">
+      <div class="sl">Claudeに相談する</div>
+
+      <!-- APIキー設定 -->
+      <div class="api-setup" id="api-setup-area">
+        <div class="api-setup-title">🔑 APIキーの設定</div>
+        <div class="api-setup-desc">
+          Anthropic APIキーを入力するとClaude AIと直接会話できます。<br>
+          キーはこのデバイスにのみ保存されます。<br>
+          <a href="https://console.anthropic.com" target="_blank" style="color:var(--ac);font-size:11px;">→ APIキーを取得する</a>
+        </div>
+        <div class="api-row">
+          <input class="api-inp" id="api-key-inp" type="password" placeholder="sk-ant-...">
+          <button class="api-save-btn" onclick="saveApiKey()">保存</button>
+        </div>
+      </div>
+
+      <div id="api-connected-area" style="display:none;margin-bottom:12px;">
+        <div class="sum-card" style="display:flex;align-items:center;padding:12px 15px;">
+          <div class="api-connected-dot"></div>
+          <div class="api-connected" style="margin-left:6px;">Claude APIに接続済み</div>
+          <button class="api-change-btn" onclick="changeApiKey()">変更</button>
+        </div>
+      </div>
+
+      <!-- チャット -->
+      <div class="chat-section">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-bubble ai">こんにちは！スケジュール管理やモチベーションについて何でも相談してください 😊
+
+今日のルーティンや目標の進捗、悩みなど気軽に話しかけてください！</div>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-inp" id="chat-inp" rows="1" placeholder="メッセージを入力…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <button class="chat-send-btn" id="chat-send-btn" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "schedule_manager_v2";
+const API_KEY_STORAGE = "dm_api_key";
+const MORNING_ITEMS = [
+  {id:"wake",  time:"5:00", label:"起床",              icon:"🌅"},
+  {id:"gym",   time:"5:15", label:"ジムへ出発",         icon:"🏃"},
+  {id:"train", time:"5:35", label:"トレーニング",       icon:"💪"},
+  {id:"home",  time:"6:20", label:"帰宅",              icon:"🏠"},
+  {id:"shower",time:"6:30", label:"シャワー・着替え",   icon:"🚿"},
+  {id:"meal",  time:"7:00", label:"食事",              icon:"🍱"},
+  {id:"kids",  time:"8:00", label:"子供の準備・洗濯物", icon:"👨‍👧"},
+  {id:"out",   time:"8:00", label:"外出",              icon:"🚪"},
+];
+const MONTHS_JP = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const WEEK_JP   = ["日","月","火","水","木","金","土"];
+
+function loadData(){try{const r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):{monthData:{},dailyLogs:{}};}catch{return{monthData:{},dailyLogs:{}};}}
+function saveData(d){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch{}}
+function toDateKey(d){return d.toISOString().split("T")[0];}
+function toMonthKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;}
+function parseTime(s){const[h,m="0"]=s.split(":");return +h*60+ +m;}
+function getNow(){const n=new Date();return n.getHours()*60+n.getMinutes();}
+
+let DB = loadData();
+const today = new Date();
+const dateKey = toDateKey(today);
+const monthKey = toMonthKey(today);
+const dayOfMonth = today.getDate();
+const daysInMonth = new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+let chatHistory = [];
+let currentTab = "today";
+
+function getLog(){return DB.dailyLogs[dateKey]||{};}
+function getMD(){return DB.monthData[monthKey]||{goals:[],goalsDone:{}};}
+function setLog(fn){const l=getLog();DB.dailyLogs[dateKey]=fn(l);saveData(DB);}
+function setMD(fn){const m=getMD();DB.monthData[monthKey]=fn(m);saveData(DB);}
+
+// ─── APIキー ───────────────────────────────────────────────
+function getApiKey(){return localStorage.getItem(API_KEY_STORAGE)||"";}
+function saveApiKey(){
+  const key = document.getElementById("api-key-inp").value.trim();
+  if(!key.startsWith("sk-")){flash("有効なAPIキーを入力してください");return;}
+  localStorage.setItem(API_KEY_STORAGE, key);
+  renderApiStatus();
+  flash("APIキーを保存しました ✓");
+}
+function changeApiKey(){
+  localStorage.removeItem(API_KEY_STORAGE);
+  renderApiStatus();
+}
+function renderApiStatus(){
+  const key = getApiKey();
+  document.getElementById("api-setup-area").style.display = key?"none":"";
+  document.getElementById("api-connected-area").style.display = key?"":"none";
+  const fbBtn = document.getElementById("feedback-btn");
+  if(fbBtn) fbBtn.disabled = !getLog().reviewedAt || !key;
+}
+
+// ─── Claude API呼び出し ────────────────────────────────────
+async function callClaude(messages, systemPrompt){
+  const key = getApiKey();
+  if(!key) throw new Error("APIキーが設定されていません");
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:systemPrompt,messages})
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.error?.message||"API エラー");}
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+// ─── AIフィードバック ──────────────────────────────────────
+async function getAiFeedback(){
+  const log = getLog();
+  const md = getMD();
+  const rd = log.routineDone||{};
+  const doneCount = MORNING_ITEMS.filter(it=>rd[it.id]).length;
+  const goals = md.goals||[];
+  const goalsDone = md.goalsDone||{};
+  const goalDoneCount = goals.filter(g=>goalsDone[g.id]).length;
+
+  const btn = document.getElementById("feedback-btn");
+  const resultArea = document.getElementById("ai-feedback-result");
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="ai-dots"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></span>';
+  resultArea.innerHTML = `<div class="ai-result"><div class="ai-loading"><div class="ai-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>Claudeがフィードバックを作成中…</div></div>`;
+
+  const context = `
+【今日の記録】
+- 朝のルーティン: ${doneCount}/${MORNING_ITEMS.length}項目達成
+- 月間目標: ${goalDoneCount}/${goals.length}項目達成
+- 今日の目標: ${log.goal||"未設定"}
+- GOOD（うまくいったこと）: ${log.review?.good||"未記入"}
+- BUD（改善したいこと）: ${log.review?.bud||"未記入"}
+- NEXT（明日やること）: ${log.review?.next||"未記入"}
+  `.trim();
+
+  const system = `あなたは親身なライフコーチです。ユーザーの毎日のスケジュール管理と自己成長をサポートします。
+振り返り記録を読んで、温かく具体的なフィードバックを日本語で200〜300字程度で提供してください。
+・良かった点を具体的に褒める
+・改善点には寄り添いながら前向きなアドバイスをする
+・明日への励ましで締める
+絵文字を適度に使って親しみやすいトーンで。`;
+
+  try{
+    const feedback = await callClaude([{role:"user",content:context}], system);
+    resultArea.innerHTML = `
+      <div class="ai-result">
+        <div class="ai-result-hd">
+          <div class="ai-result-icon">🤖</div>
+          <div class="ai-result-title">Claudeからのフィードバック</div>
+        </div>
+        <div class="ai-result-body">${feedback}</div>
+      </div>`;
+  }catch(e){
+    resultArea.innerHTML = `<div class="ai-result"><div class="ai-result-body" style="color:var(--or);">⚠️ ${e.message}</div></div>`;
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<span>💬</span><span>もう一度フィードバックをもらう</span>';
+}
+
+// ─── チャット ──────────────────────────────────────────────
+function buildSystemForChat(){
+  const log = getLog();
+  const md = getMD();
+  const rd = log.routineDone||{};
+  const doneCount = MORNING_ITEMS.filter(it=>rd[it.id]).length;
+  const goals = md.goals||[];
+  const goalsDone = md.goalsDone||{};
+  const goalDoneCount = goals.filter(g=>goalsDone[g.id]).length;
+
+  return `あなたはユーザーの専任ライフコーチ「Claude」です。毎日のスケジュール管理と自己成長をサポートします。
+ユーザーの今日の状況:
+- 朝ルーティン: ${doneCount}/${MORNING_ITEMS.length}達成
+- 月間目標: ${goalDoneCount}/${goals.length}達成
+- 今日の目標: ${log.goal||"未設定"}
+- 振り返り GOOD: ${log.review?.good||"未記入"} / BUD: ${log.review?.bud||"未記入"} / NEXT: ${log.review?.next||"未記入"}
+
+親身に、前向きに、日本語で会話してください。絵文字を適度に使い、100〜200字程度で答えてください。`;
+}
+
+function addChatBubble(role, text){
+  const msgs = document.getElementById("chat-messages");
+  const div = document.createElement("div");
+  div.className = `chat-bubble ${role}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function sendChat(){
+  const inp = document.getElementById("chat-inp");
+  const text = inp.value.trim();
+  if(!text) return;
+  const key = getApiKey();
+  if(!key){flash("AI相談タブでAPIキーを設定してください");return;}
+
+  inp.value="";
+  inp.style.height="auto";
+  addChatBubble("user", text);
+  chatHistory.push({role:"user", content:text});
+
+  const sendBtn = document.getElementById("chat-send-btn");
+  sendBtn.disabled = true;
+
+  const loadingBubble = addChatBubble("ai","…");
+  loadingBubble.innerHTML = '<div class="ai-dots" style="padding:2px 0"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
+
+  try{
+    const reply = await callClaude(chatHistory, buildSystemForChat());
+    loadingBubble.textContent = reply;
+    chatHistory.push({role:"assistant", content:reply});
+    // 履歴は最新20件まで
+    if(chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+  }catch(e){
+    loadingBubble.textContent = `⚠️ ${e.message}`;
+  }
+  sendBtn.disabled = false;
+  document.getElementById("chat-messages").scrollTop = 9999;
+}
+
+// ─── Toast ─────────────────────────────────────────────────
+function flash(msg){
+  const t=document.createElement("div");t.className="toast";t.textContent=msg;
+  document.getElementById("toast-container").appendChild(t);
+  setTimeout(()=>t.remove(),2100);
+}
+
+// ─── タブ切替 ──────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nb").forEach(b=>b.classList.remove("on"));
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.querySelectorAll(".nb")[["today","review","history","ai"].indexOf(tab)].classList.add("on");
+  currentTab = tab;
+  if(tab==="review") renderReview();
+  if(tab==="history") renderHistory();
+  if(tab==="ai") renderApiStatus();
+}
+
+// ─── ヘッダー ──────────────────────────────────────────────
+function renderHeader(){
+  const now = getNow();
+  document.getElementById("date-display").textContent = `${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()} (${WEEK_JP[today.getDay()]})`;
+  const g = now<360?"おはようございます":now<720?"午前も":now<1080?"午後も":"今日も";
+  document.getElementById("greet-text").innerHTML = `${g}<br><em>頑張りましょう 🌟</em>`;
+}
+
+// ─── ルーティン ────────────────────────────────────────────
+function renderRoutine(){
+  const now = getNow();
+  const rd = getLog().routineDone||{};
+  const doneCount = MORNING_ITEMS.filter(it=>rd[it.id]).length;
+  const allDone = doneCount===MORNING_ITEMS.length;
+
+  document.getElementById("routine-count").textContent = `${doneCount}/${MORNING_ITEMS.length}`;
+  document.getElementById("routine-list").innerHTML = MORNING_ITEMS.map((item,i)=>{
+    const t=parseTime(item.time);
+    const isNow=now>=t&&(i<MORNING_ITEMS.length-1?now<parseTime(MORNING_ITEMS[i+1].time):false);
+    const done=!!rd[item.id];
+    return `<div class="ri${done?" done":""}${isNow&&!done?" now":""}" onclick="toggleRoutine('${item.id}')">
+      <div class="ri-time">${item.time}</div>
+      <div class="ri-icon">${item.icon}</div>
+      <div class="ri-label">${item.label}</div>
+      ${isNow&&!done?'<div class="ri-now-badge">NOW</div>':""}
+      <div class="ri-check">${done?"✓":""}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("routine-btn-area").innerHTML = allDone
+    ? `<div class="routine-done-msg">🎉 今日の朝ルーティン達成済み！</div>`
+    : `<button class="routine-all-btn" onclick="markAllRoutine()">✅ 朝のルーティンすべて完了！</button>`;
+}
+
+function toggleRoutine(id){
+  setLog(l=>{const rd={...(l.routineDone||{})};rd[id]=!rd[id];if(MORNING_ITEMS.every(it=>rd[it.id]))flash("🎉 朝のルーティン完全達成！");return{...l,routineDone:rd};});
+  renderRoutine();
+  if(currentTab==="review") renderReview();
+}
+function markAllRoutine(){
+  setLog(l=>{const rd={};MORNING_ITEMS.forEach(it=>rd[it.id]=true);return{...l,routineDone:rd};});
+  flash("🎉 朝のルーティン完全達成！");
+  renderRoutine();
+}
+
+// ─── 月間目標 ──────────────────────────────────────────────
+function renderMonthGoals(){
+  document.getElementById("month-goal-sl").textContent = MONTHS_JP[today.getMonth()]+"の目標項目";
+  const md=getMD(),goals=md.goals||[],done=md.goalsDone||{};
+  const doneCount=goals.filter(g=>done[g.id]).length;
+  const wrap=document.getElementById("month-goals-wrap");
+  if(!goals.length){wrap.innerHTML="";return;}
+  wrap.innerHTML=`<div class="mg-wrap">${goals.map(g=>`
+    <div class="mg-item${done[g.id]?" done":""}" onclick="toggleGoal('${g.id}')">
+      <div class="mg-check">${done[g.id]?"✓":""}</div>
+      <div class="mg-text">${g.text}</div>
+      <button class="mg-del" onclick="event.stopPropagation();delGoal('${g.id}')">×</button>
+    </div>`).join("")}</div>
+    <div class="stat-bar"><div class="stat-fill" style="width:${goals.length?doneCount/goals.length*100:0}%"></div></div>
+    <div class="stat-txt">${doneCount}/${goals.length} 項目達成</div>`;
+}
+
+function addGoal(){
+  const inp=document.getElementById("new-goal-inp"),text=inp.value.trim();
+  if(!text)return;
+  setMD(m=>({...m,goals:[...(m.goals||[]),{id:Date.now().toString(),text}]}));
+  inp.value="";renderMonthGoals();
+}
+function toggleGoal(id){
+  setMD(m=>{const nd={...(m.goalsDone||{}),[id]:!m.goalsDone?.[id]};if(!m.goalsDone?.[id])flash("✅ 目標達成！すばらしい！");return{...m,goalsDone:nd};});
+  renderMonthGoals();
+}
+function delGoal(id){
+  setMD(m=>{const ng=(m.goals||[]).filter(g=>g.id!==id);const nd={...(m.goalsDone||{})};delete nd[id];return{...m,goals:ng,goalsDone:nd};});
+  renderMonthGoals();
+}
+
+// ─── 進捗ドット ────────────────────────────────────────────
+function renderProgress(){
+  const reviewed=Object.entries(DB.dailyLogs)
+    .filter(([k,v])=>{const d=new Date(k);return d.getFullYear()===today.getFullYear()&&d.getMonth()===today.getMonth()&&v.review;})
+    .map(([k])=>new Date(k).getDate());
+  document.getElementById("progress-dots").innerHTML=Array.from({length:daysInMonth},(_,i)=>{
+    const d=i+1,isT=d===dayOfMonth,ok=reviewed.includes(d);
+    return `<div class="pd${ok?" done":isT?" today":" empty"}">${ok?"✓":d}</div>`;
+  }).join("");
+  document.getElementById("progress-info").textContent=`${reviewed.length}/${daysInMonth}日 振り返り完了`;
+}
+
+// ─── 今日の目標 ────────────────────────────────────────────
+let editingDayGoal=false;
+function renderTodayGoal(){
+  const log=getLog(),sl=document.getElementById("today-goal-sl"),area=document.getElementById("today-goal-area");
+  if(!log.goal||editingDayGoal){
+    sl.innerHTML="今日の目標";
+    area.innerHTML=`<textarea class="tg-input" id="day-goal-inp" rows="2" placeholder="今日達成したいことは？">${log.goal||""}</textarea><button class="sav-btn" onclick="saveDayGoal()">保存</button>`;
+    editingDayGoal=true;
+  }else{
+    sl.innerHTML=`今日の目標 <button class="sl-act" onclick="startEditDayGoal()">編集</button>`;
+    area.innerHTML=`<div class="tg-wrap"><div class="tg-text">${log.goal}</div></div>`;
+  }
+}
+function startEditDayGoal(){editingDayGoal=true;renderTodayGoal();}
+function saveDayGoal(){
+  const val=document.getElementById("day-goal-inp")?.value.trim()||"";
+  if(!val)return;
+  setLog(l=>({...l,goal:val}));editingDayGoal=false;renderTodayGoal();flash("今日の目標を保存しました ✓");
+}
+
+// ─── 振り返り ──────────────────────────────────────────────
+function renderReview(){
+  const log=getLog(),rd=log.routineDone||{};
+  const doneCount=MORNING_ITEMS.filter(it=>rd[it.id]).length;
+  const allDone=doneCount===MORNING_ITEMS.length;
+  const md=getMD(),goals=md.goals||[],goalsDone=md.goalsDone||{};
+  const goalDoneCount=goals.filter(g=>goalsDone[g.id]).length;
+
+  document.getElementById("rv-routine-badges").innerHTML=MORNING_ITEMS.map(it=>`<span class="sum-badge ${rd[it.id]?"done":"pend"}">${it.icon} ${it.label}</span>`).join("");
+  const bar=document.getElementById("rv-routine-bar");
+  bar.style.width=`${doneCount/MORNING_ITEMS.length*100}%`;
+  bar.style.background=allDone?"linear-gradient(90deg,#059669,#10b981)":"linear-gradient(90deg,#2563eb,#059669)";
+
+  const gc=document.getElementById("rv-goals-card");
+  if(goals.length>0){
+    gc.style.display="";
+    document.getElementById("rv-goals-label").textContent=`${MONTHS_JP[today.getMonth()]}の目標 — ${goalDoneCount}/${goals.length}`;
+    document.getElementById("rv-goals-list").innerHTML=goals.map(g=>`
+      <div style="font-size:13px;padding:3px 0;color:${goalsDone[g.id]?"var(--gr)":"var(--tx)"};opacity:${goalsDone[g.id]?1:0.75};display:flex;gap:6px;align-items:center;">
+        <span>${goalsDone[g.id]?"✅":"⬜"}</span>
+        <span style="text-decoration:${goalsDone[g.id]?"line-through":"none"}">${g.text}</span>
+      </div>`).join("");
+  }else{gc.style.display="none";}
+
+  const tgc=document.getElementById("rv-today-goal-card");
+  if(log.goal){tgc.style.display="";document.getElementById("rv-today-goal-text").textContent=log.goal;}
+  else{tgc.style.display="none";}
+
+  const rv=log.review||{};
+  document.getElementById("rv-good").value=rv.good||"";
+  document.getElementById("rv-bud").value=rv.bud||"";
+  document.getElementById("rv-next").value=rv.next||"";
+  document.getElementById("rv-saved-msg").style.display=log.reviewedAt?"":"none";
+
+  // フィードバックボタン活性化
+  const fbBtn=document.getElementById("feedback-btn");
+  if(fbBtn) fbBtn.disabled=!log.reviewedAt||!getApiKey();
+}
+
+function saveReview(){
+  const review={good:document.getElementById("rv-good").value,bud:document.getElementById("rv-bud").value,next:document.getElementById("rv-next").value};
+  setLog(l=>({...l,review,reviewedAt:new Date().toISOString()}));
+  document.getElementById("rv-saved-msg").style.display="";
+  const fbBtn=document.getElementById("feedback-btn");
+  if(fbBtn&&getApiKey()) fbBtn.disabled=false;
+  renderProgress();
+  flash("振り返りを記録しました 💾");
+}
+
+// ─── 履歴 ──────────────────────────────────────────────────
+function renderHistory(){
+  const entries=Object.entries(DB.dailyLogs).filter(([,v])=>v.review).sort(([a],[b])=>b.localeCompare(a)).slice(0,15);
+  const el=document.getElementById("history-list");
+  if(!entries.length){el.innerHTML=`<div class="empty">まだ振り返りが記録されていません。<br>「振り返り」タブから記録を始めましょう！</div>`;return;}
+  el.innerHTML=entries.map(([k,log])=>{
+    const d=new Date(k);
+    const lbl=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} (${WEEK_JP[d.getDay()]})`;
+    const rd=log.routineDone||{},rdCount=MORNING_ITEMS.filter(it=>rd[it.id]).length;
+    return `<div class="hi">
+      <div class="hi-dt">${lbl}</div>
+      ${log.goal?`<div style="font-size:11px;color:var(--mt);margin-bottom:6px;">🎯 ${log.goal}</div>`:""}
+      <div class="hi-rt"><div class="hi-rb ${rdCount===MORNING_ITEMS.length?"done":"part"}">ルーティン ${rdCount}/${MORNING_ITEMS.length}</div></div>
+      ${["good","bud","next"].filter(k2=>log.review?.[k2]).map(k2=>`<div class="hi-row"><div class="hi-d ${k2}"></div><div class="hi-t">${log.review[k2]}</div></div>`).join("")}
+    </div>`;
+  }).join("");
+}
+
+// ─── 初期化 ────────────────────────────────────────────────
+function init(){
+  renderHeader();renderRoutine();renderMonthGoals();renderProgress();renderTodayGoal();renderApiStatus();
+  // チャット入力の自動リサイズ
+  const ci=document.getElementById("chat-inp");
+  ci.addEventListener("input",()=>{ci.style.height="auto";ci.style.height=Math.min(ci.scrollHeight,80)+"px";});
+}
+init();
+setInterval(()=>{renderHeader();renderRoutine();},60000);
+</script>
+</body>
+</html>
